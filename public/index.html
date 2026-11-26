@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>mono</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <button id="back" class="icon only-mobile" aria-label="뒤로">
+    <svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>
+  </button>
+  <a class="logo" href="#/">MONO</a>
+  <form id="searchform" autocomplete="off">
+    <input id="q" placeholder="곡, 앨범, 아티스트, 플레이리스트" aria-label="검색">
+    <kbd class="only-desktop">/</kbd>
+  </form>
+  <button id="theme" class="icon" title="테마" aria-label="테마">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+  </button>
+  <button id="dlopen" class="icon" title="다운로드" aria-label="다운로드">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <nav id="nav">
+    <p class="nav-h">둘러보기</p>
+    <a href="#/">홈</a>
+    <a href="#/search">검색</a>
+    <p class="nav-h">내 것</p>
+    <a href="#/liked">좋아요</a>
+    <a href="#/downloads">다운로드</a>
+    <a href="#/settings">설정</a>
+    <p class="nav-h">최근</p>
+    <div id="recent"></div>
+  </nav>
+
+  <main id="view"><p class="empty">검색하거나 사이드바에서 시작하세요.</p></main>
+</div>
+
+<footer id="player" hidden>
+  <div id="minibar">
+    <img class="thumb" id="pthumb" alt="">
+    <div class="pinfo"><div id="ptitle">—</div><div id="partist"></div></div>
+    <button id="prev" class="icon" aria-label="이전"><svg viewBox="0 0 24 24"><path d="M19 5v14L8 12zM6 5v14"/></svg></button>
+    <button id="toggle" class="icon" aria-label="재생"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+    <button id="next" class="icon" aria-label="다음"><svg viewBox="0 0 24 24"><path d="M5 5v14l11-7zM18 5v14"/></svg></button>
+  </div>
+  <div id="fullbar">
+    <span id="cur" class="time">0:00</span>
+    <div id="seek" class="bar"><i></i></div>
+    <span id="dur" class="time">0:00</span>
+    <span id="qbadge" class="badge">FLAC</span>
+    <canvas id="viz" width="120" height="24"></canvas>
+    <input id="vol" type="range" min="0" max="100" value="80" aria-label="볼륨">
+  </div>
+</footer>
+
+<section id="fsplayer" aria-hidden="true">
+  <div class="grab"></div>
+  <img id="fsart" alt="">
+  <h2 id="fstitle"></h2>
+  <p id="fsartist" class="meta"></p>
+  <div class="bar" id="fsseek"><i></i></div>
+  <div class="fsctrl">
+    <button id="fsprev" class="icon" aria-label="이전"><svg viewBox="0 0 24 24"><path d="M19 5v14L8 12zM6 5v14"/></svg></button>
+    <button id="fstoggle" class="icon big" aria-label="재생"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+    <button id="fsnext" class="icon" aria-label="다음"><svg viewBox="0 0 24 24"><path d="M5 5v14l11-7zM18 5v14"/></svg></button>
+  </div>
+</section>
+
+<div id="sheet" hidden>
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <div id="sheetbody"></div>
+  </div>
+</div>
+
+<nav id="tabbar">
+  <a href="#/"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+  <a href="#/search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>검색</a>
+  <a href="#/liked"><svg viewBox="0 0 24 24"><path d="M20 8.5a4.5 4.5 0 0 0-8-2.8A4.5 4.5 0 0 0 4 8.5C4 14 12 20 12 20s8-6 8-11.5z"/></svg>좋아요</a>
+  <a href="#/downloads"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>다운로드</a>
+</nav>
+
+<audio id="audio" crossorigin="anonymous" preload="metadata"></audio>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
