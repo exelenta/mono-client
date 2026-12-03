@@ -37,13 +37,27 @@ function route() {
 $("#back").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/"));
 
 /* ── 뷰 ── */
-function home() {
-  view.innerHTML = `<p class="empty">검색하거나 탭에서 시작하세요.</p>`;
+const SEEDS = ["new releases", "kendrick lamar", "radiohead", "lofi", "frank ocean", "daft punk"];
+
+async function home() {
+  view.innerHTML = `
+    <p class="kicker">둘러보기</p>
+    <div class="acts" style="margin-bottom:16px">${SEEDS.map((s) =>
+      `<button class="btn" data-seed="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+    <div id="homefeed"><p class="empty">불러오는 중…</p></div>`;
+  view.querySelectorAll("[data-seed]").forEach((b) => (b.onclick = () => {
+    $("#q").value = b.dataset.seed; S.q = b.dataset.seed; location.hash = "#/search";
+  }));
+  try {
+    const d = await api(`/search?q=${encodeURIComponent(SEEDS[0])}`);
+    $("#homefeed").innerHTML =
+      `<h2 style="margin-top:0">추천 앨범</h2>` +
+      cardGrid((d.releases || []).slice(0, 12), (r) => `#/album/${r.releaseId}`, (r) => r.title, (r) => r.artistNames?.[0], (r) => r.artwork);
+  } catch (e) {
+    $("#homefeed").innerHTML = `<p class="empty">피드 실패: ${esc(e.message)}</p>`;
+  }
   renderRecent();
 }
-$("#searchform").addEventListener("submit", (e) => {
-  e.preventDefault(); S.q = $("#q").value.trim(); location.hash = "#/search";
-});
 
 async function search(q) {
   if (!q) return (view.innerHTML = `<p class="empty">검색어를 입력하세요.</p>`);
@@ -93,6 +107,11 @@ async function playlist(id) {
   const d = await api(`/pl/${id}`);
   const metas = await Promise.all((d.trackIds || []).map((x) => api(`/info/?id=${x}`).catch(() => null)));
   const tracks = metas.filter(Boolean);
+  if (!tracks.length) {
+    view.innerHTML = hero({ kicker: "playlist", title: "플레이리스트", sub: "0곡" })
+      + `<p class="empty">이 플레이리스트는 아직 읽지 못했습니다. 플레이리스트 ID와 무관하게 앨범·아티스트는 정상 동작합니다.</p>`;
+    return;
+  }
   view.innerHTML = hero({ kicker: "playlist", title: `플레이리스트`, sub: `${tracks.length}곡` })
     + `<div class="acts"><button class="btn pri" data-play="1">재생</button>
        <button class="btn" data-dlall="flac">FLAC</button><button class="btn" data-csv="1">CSV</button></div>`

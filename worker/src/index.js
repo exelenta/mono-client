@@ -1,5 +1,7 @@
 const API  = "https://tracks.monochrome.st";
 const SITE = "https://monochrome.st";
+const INFO_HOSTS = ["https://tracks.monochrome.st", "https://data.monochrome.st"];
+const PL_HOSTS = ["https://tracks.monochrome.st", "https://data.monochrome.st"];
 const JSON_TTL = 300;
 const AUDIO_TTL = 604800;
 
@@ -48,11 +50,36 @@ export default {
 };
 
 async function handle(path, search, range, retries) {
-  if (path.startsWith("/pl/")) {
+if (path.startsWith("/pl/")) {
     const id = path.slice(4);
+    for (const host of PL_HOSTS) {
+      for (const p of [`/playlist/${id}`, `/playlist/?id=${id}`]) {
+        try {
+          const r = await fetch(host + p, { headers: base() });
+          if (!r.ok) continue;
+          const d = await r.json();
+          const list = d.tracks || d.items || [];
+          if (list.length) {
+            return json({ playlistId: id, trackIds: list.map((t) => String(t.trackId || t.id)), count: list.length, source: host + p });
+          }
+        } catch {}
+      }
+    }
     const html = await fetch(`${SITE}/playlist/${id}`, { headers: base() }).then((r) => r.text());
     const ids = [...new Set((html.match(/trackId\\?"\s*:\s*\\?"?(\d{17,20})/g) || []).map((m) => m.replace(/\D/g, "")))];
-    return json({ playlistId: id, trackIds: ids, count: ids.length });
+    return json({ playlistId: id, trackIds: ids, count: ids.length, source: "html" });
+  }
+
+  if (path.startsWith("/info/")) {
+    const id = (url_search_id(path) || "").trim();
+    if (!id) return json({ error: "ID" }, 400);
+    for (const host of INFO_HOSTS) {
+      try {
+        const r = await fetch(`${host}/info/?id=${id}`, { headers: base() });
+        if (r.ok) return json(await r.json());
+      } catch {}
+    }
+    return json({ error: "NOT_FOUND" }, 404);
   }
   const h = base();
   if (range) h.set("Range", range);
@@ -87,3 +114,5 @@ function patch(src, isAudio) {
 
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+const url_search_id = (p) => p.split("/").pop();
